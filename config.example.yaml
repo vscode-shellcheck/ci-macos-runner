@@ -1,0 +1,39 @@
+github:
+  # Repo-level URL (safest for public repos) or Org-level URL ("https://github.com/your-org").
+  config_url: "https://github.com/vscode-shellcheck/vscode-shellcheck"
+  runner_group_id: 1
+
+  # Recommended: GitHub App with Repository "Administration: Read & Write" permission
+  # (or Organization "Self-hosted runners: Read & Write" for org-level).
+  app:
+    client_id: "Iv1.REPLACE_ME"
+    installation_id: 12345678
+    private_key_path: "~/.config/tart-gha-runner/github-app.pem"
+
+  # Alternative for quick testing (comment out `app` above if using PAT):
+  # pat: "ghp_REPLACE_ME"
+
+# Apple caps concurrent macOS VMs at 2 per host.
+max_concurrent_vms: 2
+
+tart:
+  binary: "tart"
+  # Blocks all private IPv4 (LAN + host) from inside the VM.
+  softnet: true
+  # Runs without a visible window on host while keeping a virtual GUI display for Electron tests.
+  no_graphics: true
+
+# Optional: publish a Unix timestamp heartbeat to a GitHub repository variable
+# so workflows can automatically fall back to macos-latest when this Mac is offline.
+heartbeat:
+  enabled: true
+  variable_name: "MACOS_RUNNER_HEARTBEAT"
+  interval_seconds: 120
+
+pools:
+  - name: "tart-macos-arm64"
+    base_image: "gha-macos-arm64"
+    max_runners: 2
+  - name: "tart-macos-x64"
+    base_image: "gha-macos-x64"
+    max_runners: 2

@@ -1,0 +1,11 @@
+module github.com/vscode-shellcheck/ci-macos-runner
+
+go 1.27.5
+
+require (
+	github.com/actions/scaleset v0.5.0
+	github.com/google/uuid v1.6.0
+	gopkg.in/yaml.v3 v3.0.1
+)
+
+require github.com/golang-jwt/jwt/v5 v5.3.1 // indirect

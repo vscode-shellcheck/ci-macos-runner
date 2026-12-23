@@ -1,0 +1,5 @@
+bin/
+tools/
+config.yaml
+*.pem
+.DS_Store
