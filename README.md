@@ -14,7 +14,7 @@ GitHub-hosted macOS runners frequently queue and time out during capacity crunch
   - Each job clones a fresh APFS CoW VM, executes once, and unconditionally runs `tart delete`.
   - Runs with `--net-softnet --no-graphics`, blocking all private IPv4 (LAN + host) traffic.
   - Injects single-use JIT runner tokens via a read-only VirtioFS mount (`--dir=jit:<tmp>:ro`)—no SSH or host port exposure required.
-- **Automatic fallback to `macos-latest`**: Optionally publishes a Unix timestamp heartbeat to a GitHub repository variable (`MACOS_RUNNER_HEARTBEAT`, cleared to `0` on clean shutdown) so workflows seamlessly fall back to `macos-latest` when the host Mac is offline or when a PR comes from an external fork.
+- **Automatic fallback to `macos-latest`**: Optionally publishes a Unix timestamp heartbeat to a GitHub repository variable (`mode: "variable"`) or a public prerelease body (`mode: "release"`, readable by fork PR workflows via GitHub API, cleared to `0` on clean shutdown) so workflows seamlessly fall back to `macos-latest` when the host Mac is offline.
 
 ## Prerequisites
 
@@ -47,7 +47,8 @@ This creates two local golden templates (`gha-macos-arm64` and `gha-macos-x64`) 
 
 Create a private GitHub App (webhooks disabled) with repository permissions:
 - **Administration**: Read and write (registers runner scale sets & JIT tokens)
-- **Variables**: Read and write (publishes `MACOS_RUNNER_HEARTBEAT`)
+- **Contents**: Read and write (for `heartbeat.mode: "release"`, publishes the heartbeat prerelease body on `heartbeat.repo`)
+- **Variables**: Read and write (only needed for `heartbeat.mode: "variable"`)
 
 Install it on the target repository, save the `.pem` private key to `~/.config/tart-gha-runner/github-app.pem` (`chmod 600`), and copy `config.example.yaml`:
 

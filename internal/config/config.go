@@ -23,8 +23,11 @@ type Config struct {
 
 type HeartbeatConfig struct {
 	Enabled         bool   `yaml:"enabled"`
-	VariableName    string `yaml:"variable_name"`
-	IntervalSeconds int    `yaml:"interval_seconds"`
+	Mode            string `yaml:"mode,omitempty"`
+	Repo            string `yaml:"repo,omitempty"`
+	VariableName    string `yaml:"variable_name,omitempty"`
+	ReleaseTag      string `yaml:"release_tag,omitempty"`
+	IntervalSeconds int    `yaml:"interval_seconds,omitempty"`
 }
 
 type GitHubConfig struct {
@@ -83,8 +86,15 @@ func (c *Config) applyDefaults() {
 		c.Tart.Binary = "tart"
 	}
 	if c.Heartbeat.Enabled {
+		c.Heartbeat.Mode = strings.TrimSpace(c.Heartbeat.Mode)
+		if c.Heartbeat.Mode == "" {
+			c.Heartbeat.Mode = "variable"
+		}
 		if strings.TrimSpace(c.Heartbeat.VariableName) == "" {
 			c.Heartbeat.VariableName = "MACOS_RUNNER_HEARTBEAT"
+		}
+		if strings.TrimSpace(c.Heartbeat.ReleaseTag) == "" {
+			c.Heartbeat.ReleaseTag = "heartbeat"
 		}
 		if c.Heartbeat.IntervalSeconds <= 0 {
 			c.Heartbeat.IntervalSeconds = 120
@@ -119,6 +129,13 @@ func (c *Config) Validate() error {
 	}
 	if c.MaxConcurrentVMs < 1 || c.MaxConcurrentVMs > appleMaxConcurrentMacOSVMs {
 		return fmt.Errorf("max_concurrent_vms must be between 1 and %d", appleMaxConcurrentMacOSVMs)
+	}
+	if c.Heartbeat.Enabled {
+		switch c.Heartbeat.Mode {
+		case "", "variable", "release":
+		default:
+			return fmt.Errorf("heartbeat.mode must be \"variable\" or \"release\", got %q", c.Heartbeat.Mode)
+		}
 	}
 	if len(c.Pools) == 0 {
 		return errors.New("at least one pool must be configured")

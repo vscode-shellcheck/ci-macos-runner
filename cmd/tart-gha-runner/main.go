@@ -70,7 +70,13 @@ func main() {
 			logger.Error("failed to initialize heartbeat publisher", "err", err)
 			os.Exit(1)
 		}
-		logger.Info("heartbeat enabled", "variable", cfg.Heartbeat.VariableName, "interval_seconds", cfg.Heartbeat.IntervalSeconds)
+		logger.Info("heartbeat enabled",
+			"mode", cfg.Heartbeat.Mode,
+			"repo", cfg.Heartbeat.Repo,
+			"variable", cfg.Heartbeat.VariableName,
+			"release_tag", cfg.Heartbeat.ReleaseTag,
+			"interval_seconds", cfg.Heartbeat.IntervalSeconds,
+		)
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -143,7 +149,11 @@ func newScaleSetClient(cfg *config.Config) (*scaleset.Client, error) {
 }
 
 func newHeartbeatPublisher(cfg *config.Config, logger *slog.Logger) (*heartbeat.Publisher, error) {
-	owner, repo, err := heartbeat.ParseRepoURL(cfg.GitHub.ConfigURL)
+	targetRepo := cfg.Heartbeat.Repo
+	if targetRepo == "" {
+		targetRepo = cfg.GitHub.ConfigURL
+	}
+	owner, repo, err := heartbeat.ParseRepoURL(targetRepo)
 	if err != nil {
 		return nil, err
 	}
@@ -170,7 +180,9 @@ func newHeartbeatPublisher(cfg *config.Config, logger *slog.Logger) (*heartbeat.
 	return heartbeat.NewPublisher(heartbeat.Options{
 		Owner:        owner,
 		Repo:         repo,
+		Mode:         cfg.Heartbeat.Mode,
 		VariableName: cfg.Heartbeat.VariableName,
+		ReleaseTag:   cfg.Heartbeat.ReleaseTag,
 		Interval:     time.Duration(cfg.Heartbeat.IntervalSeconds) * time.Second,
 		TokenFunc:    tokenFn,
 		Logger:       logger,

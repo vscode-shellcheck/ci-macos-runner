@@ -23,11 +23,17 @@ tart:
   # Runs without a visible window on host while keeping a virtual GUI display for Electron tests.
   no_graphics: true
 
-# Optional: publish a Unix timestamp heartbeat to a GitHub repository variable
-# so workflows can automatically fall back to macos-latest when this Mac is offline.
+# Optional: publish a Unix timestamp heartbeat so workflows can automatically
+# fall back to macos-latest when this Mac is offline.
+# - mode: "variable" writes to a repository Actions variable (not readable by fork PRs).
+# - mode: "release" writes to a public prerelease body (readable by fork PRs via GitHub API;
+#   requires Contents: Read & Write on the target repo).
 heartbeat:
   enabled: true
-  variable_name: "MACOS_RUNNER_HEARTBEAT"
+  mode: "release"
+  repo: "vscode-shellcheck/ci-macos-runner"
+  release_tag: "heartbeat"
+  # variable_name: "MACOS_RUNNER_HEARTBEAT" # used when mode is "variable"
   interval_seconds: 120
 
 pools:
